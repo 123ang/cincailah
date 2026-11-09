@@ -11,6 +11,10 @@ Types: Added, Changed, Fixed, Removed, Security, Deployed, Decision, Docs.
 
 Nothing in progress.
 
+## 2026-11-09
+
+- **Removed:** remote branch `codex-redesign-fast-decide-and-fixes` (already fully contained in `main`, checked with `git merge-base --is-ancestor`) (Claude; user-approved).
+
 ## 2026-10-24
 - **Docs:** added the shared project changelog and rewrote the brief from repository, Git, and supplied runtime evidence (uncommitted; `main`; who: Codex).
 

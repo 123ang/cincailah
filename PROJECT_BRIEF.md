@@ -71,7 +71,7 @@ Commands below are documented in [package.json](package.json), [README.md](READM
 
 ### In progress
 
-Nothing in progress. The only listed remote feature branch, `origin/codex-redesign-fast-decide-and-fixes`, is fully contained in `main`; no open pull requests were listed (facts 2026-10-24; `git branch -avv`).
+Nothing in progress. The merged remote branch `codex-redesign-fast-decide-and-fixes` was deleted on 2026-11-09; only `main` remains.
 
 ### Planned / backlog
 
