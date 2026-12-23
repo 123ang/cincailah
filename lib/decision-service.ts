@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import type { Prisma } from '@prisma/client';
+import { picksSinceLastFight } from '@/lib/vote-resolution';
 
 export type DecisionFilters = {
   budgetFilter?: 'kering' | 'ok' | 'belanja';
@@ -17,10 +18,12 @@ export async function getEligibleRestaurants({
   groupId,
   userId,
   filters,
+  mode,
 }: {
   groupId: string;
   userId: string;
   filters?: DecisionFilters;
+  mode: 'you_pick' | 'we_fight';
 }) {
   const group = await prisma.group.findUnique({ where: { id: groupId } });
   if (!group) return { group: null, candidates: [] };
@@ -91,23 +94,19 @@ export async function getEligibleRestaurants({
     candidates = candidates.filter((r) => favIds.has(r.id));
   }
 
-  const cutoffDate = new Date();
-  cutoffDate.setDate(cutoffDate.getDate() - group.noRepeatDays);
+  // No-repeat only applies to You Pick. Every fight starts with all the shops, and
+  // finalising one clears the You Pick history that counts as recent too.
+  if (mode === 'you_pick' && !allowRepeatPicks) {
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - group.noRepeatDays);
 
-  const recentDecisions = await prisma.lunchDecision.findMany({
-    where: {
-      groupId,
-      decisionDate: { gte: cutoffDate },
-    },
-    select: { chosenRestaurantId: true },
-  });
-
-  const recentRestaurantIds = recentDecisions
-    .map((d) => d.chosenRestaurantId)
-    .filter((id): id is string => id !== null);
-
-  if (!allowRepeatPicks) {
-    candidates = candidates.filter((r) => !recentRestaurantIds.includes(r.id));
+    const recentDecisions = await prisma.lunchDecision.findMany({
+      where: { groupId, decisionDate: { gte: cutoffDate } },
+      orderBy: { createdAt: 'desc' },
+      select: { modeUsed: true, chosenRestaurantId: true },
+    });
+    const recentRestaurantIds = new Set(picksSinceLastFight(recentDecisions));
+    candidates = candidates.filter((r) => !recentRestaurantIds.has(r.id));
   }
 
   return { group, candidates };

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { getSession } from '@/lib/session';
+import { openGroupPage } from '@/lib/group-page';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import ActivityFeedClient from '@/components/ActivityFeedClient';
@@ -11,10 +11,8 @@ export default async function ActivityPage({
 }: {
   params: Promise<{ groupId: string }>;
 }) {
-  const session = await getSession();
   const { groupId } = await params;
-
-  if (!session.isLoggedIn || !session.userId) redirect('/');
+  await openGroupPage(groupId);
 
   const group = await prisma.group.findUnique({ where: { id: groupId } });
   if (!group) redirect('/');

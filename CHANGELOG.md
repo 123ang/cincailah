@@ -11,6 +11,17 @@ Types: Added, Changed, Fixed, Removed, Security, Deployed, Decision, Docs.
 
 Nothing in progress.
 
+## 2026-12-23
+
+- **Added:** We Fight is now a live food fight: a stage that follows the time of day (morning, lunch, night market), six food stickers cut out of the brand logo, a 3-2-1 opening, K.O. and podium, music and sound effects, emoji reactions, champion and win badges, and a choice of 3/5/10/15 minutes. English, BM and 中文 (Claude).
+- **Added:** when a fight starts, every signed-in member with the site open is taken to it (`components/FightWatcher.tsx`, `GET /api/vote/active`), and every page of the group leads back to it until it is finished (`lib/group-page.ts`) (Claude).
+- **Changed:** every fight draws from all shops. The no-repeat rule now applies to You Pick only, and a finalised fight clears it. No shop is ever deleted (Claude).
+- **Fixed:** the result is recorded when time is up even if nobody has the page open or the server restarted; before, such votes stayed without a result (`lib/vote-timer.ts`). Two people starting at once get one fight, fast taps give one ballot, and a last-second vote is either counted or refused (Claude).
+- **Fixed:** sound on phones (Web Audio instead of `<audio>` elements), confetti that the site's own security policy blocked, an error page for people whose password was changed on another device, and a date mismatch on My Groups (Claude).
+- **Security:** the History page sent complete user records (including password hashes and reset tokens) of decision makers to the browsers of their group; it now sends only name and picture, and a test guards it (Claude).
+- **Security:** login only follows `?redirect=` links that stay on this site; names are escaped in vote emails (Claude).
+- **Decision:** once voting starts, people stay on the countdown page until the result; shops reset after every finalised vote; History keeps every result; a fight pulls everyone in, with sound (user).
+
 ## 2026-11-09
 
 - **Removed:** remote branch `codex-redesign-fast-decide-and-fixes` (already fully contained in `main`, checked with `git merge-base --is-ancestor`) (Claude; user-approved).

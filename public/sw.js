@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cincailah-v3';
+const CACHE_NAME = 'cincailah-v4';
 const OFFLINE_ASSETS = [
   '/',
   '/solo',
@@ -31,6 +31,8 @@ function isCacheableRequest(request) {
   if (request.method !== 'GET') return false;
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  // Live data (votes, countdowns) must come from the server or fail, never from an old copy.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return false;
   return true;
 }
 
@@ -57,7 +59,11 @@ self.addEventListener('fetch', (event) => {
   if (!isCacheableRequest(request)) return;
 
   const url = new URL(request.url);
+  // Served from the cache once downloaded: rename a file or bump CACHE_NAME when it changes.
   const isStatic =
+    url.pathname.startsWith('/arena/') ||
+    url.pathname.startsWith('/fonts/') ||
+    url.pathname.startsWith('/sounds/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/foods/') ||
     url.pathname.endsWith('.png') ||

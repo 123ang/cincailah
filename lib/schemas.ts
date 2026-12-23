@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FIGHT_EMOJI } from './fight-emoji';
 
 const HttpUrlSchema = z
   .string()
@@ -133,12 +134,32 @@ export const ConfirmDecisionSchema = z.object({
 export const StartVoteSchema = z.object({
   groupId: z.string().uuid(),
   filters: DecisionFiltersSchema.optional(),
+  /** Voting time; the mobile app does not send it and gets the default. */
+  minutes: z.number().int().min(1).max(15).optional(),
 });
 
 export const CastVoteSchema = z.object({
   optionId: z.string().uuid(),
   vote: z.enum(['yes', 'no']),
 });
+
+export const FightReactionSchema = z.object({
+  emoji: z.enum(FIGHT_EMOJI),
+});
+
+/** Reads the `?filters=` value of the decide and vote pages; anything malformed means no filters. */
+export function parseFiltersParam(raw: string | undefined): z.infer<typeof DecisionFiltersSchema> {
+  if (!raw) return {};
+  for (const read of [() => raw, () => decodeURIComponent(raw)]) {
+    try {
+      const parsed = DecisionFiltersSchema.safeParse(JSON.parse(read()));
+      if (parsed.success) return parsed.data;
+    } catch {
+      /* try the next way of reading it */
+    }
+  }
+  return {};
+}
 
 // Favorites
 export const FavoriteSchema = z.object({

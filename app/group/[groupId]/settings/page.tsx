@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { getSession } from '@/lib/session';
+import { openGroupPage } from '@/lib/group-page';
 import { redirect } from 'next/navigation';
 import SettingsPage from '@/components/SettingsPage';
 import { memberUserSelect } from '@/lib/response-shapes';
@@ -9,12 +9,8 @@ export default async function Settings({
 }: {
   params: Promise<{ groupId: string }>;
 }) {
-  const session = await getSession();
   const { groupId } = await params;
-
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
+  const { userId } = await openGroupPage(groupId);
 
   const group = await prisma.group.findUnique({
     where: { id: groupId },
@@ -34,13 +30,13 @@ export default async function Settings({
     redirect('/');
   }
 
-  const isAdmin = group.createdBy === session.userId;
+  const isAdmin = group.createdBy === userId;
 
   return (
     <SettingsPage
       group={group}
       isAdmin={isAdmin}
-      currentUserId={session.userId}
+      currentUserId={userId}
     />
   );
 }

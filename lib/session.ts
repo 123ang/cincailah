@@ -59,7 +59,12 @@ export async function getSession(): Promise<IronSession<SessionData>> {
       select: { tokenVersion: true },
     });
     if (!user || session.tokenVersion !== user.tokenVersion) {
-      session.destroy();
+      try {
+        session.destroy();
+      } catch {
+        // Pages may not change cookies. The session itself is already emptied, so
+        // this visit counts as signed out, and logging in replaces the cookie.
+      }
     }
   }
 

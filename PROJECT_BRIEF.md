@@ -35,6 +35,7 @@ Cincailah (“Makan Mana?”) is a Malaysian food-choice app for deciding where 
 - `app/` holds Next.js pages, layouts, and API route handlers for authentication, groups, restaurants, decisions, voting, comments, ratings, uploads, and reminders.
 - `components/` contains the web interface, including solo and group decision flows, restaurant management, voting, account forms, and navigation.
 - `lib/` contains shared business logic, access checks, web sessions and mobile JWTs, Zod schemas, Prisma access, logging, email, localization, rate limiting, and upload helpers.
+- We Fight (since 2026-12-23): the live screen is `components/VotePageClient.tsx` with `components/arena/`; `components/FightWatcher.tsx` pulls members in; `lib/group-page.ts` is the entrance of every group page and holds people at a live fight; `lib/vote-timer.ts` records results on time. Pages poll (1.5–2.5 s), there are no websockets. Who is online and the emoji are kept in memory, so run one server process.
 - `prisma/schema.prisma` defines PostgreSQL models for users, groups, spots, decisions, votes, favorites, comments, ratings, push subscriptions, and rate-limit buckets.
 - `mobile/App.js` wires React Navigation and deep links. `mobile/src/screens/` contains guest, account, group, restaurant, decision, and vote screens. The mobile API client sends bearer JWTs to the web API.
 - Mobile guest favorites, history, and reminders use `AsyncStorage`; the app can offer to migrate favorites and solo history after sign-in (`mobile/src/lib/guestStorage.js`, `mobile/src/lib/guestMigration.ts`).
@@ -65,7 +66,7 @@ Commands below are documented in [package.json](package.json), [README.md](READM
 ### Built, not verified live
 
 - Web source implements account registration/login, email verification and reset, solo decisions, groups, restaurant management, favorites, history, group voting, activity/comments/ratings, reminders, and account deletion (`app/`, `components/`, `lib/`; [prisma/schema.prisma](prisma/schema.prisma)).
-- Group decision source applies budget, cuisine, vibe, halal/vegetarian and favorites filters, plus an anti-repeat window (`lib/decision-service.ts`). Vote resolution and early finalization are server-side (`lib/vote-finalize.ts`, `app/api/vote/[decisionId]/finalize/route.ts`).
+- Group decision source applies budget, cuisine, vibe, halal/vegetarian and favorites filters, plus an anti-repeat window for You Pick (`lib/decision-service.ts`). Vote resolution and early finalization are server-side (`lib/vote-finalize.ts`, `app/api/vote/[decisionId]/finalize/route.ts`).
 - Source includes web English, Bahasa Malaysia, and Chinese translations (`lib/i18n.ts`, `lib/locales/`).
 - Mobile source includes guest and authenticated navigation, groups, solo picks, favorites, local reminders, history, voting, profile/restaurant editing, and deep links (`mobile/App.js`, `mobile/src/`). The repository does not prove a currently distributed store build.
 
@@ -88,7 +89,7 @@ Nothing in progress. The merged remote branch `codex-redesign-fast-decide-and-fi
 
 ## Decisions and rules
 
-- The group flow follows [jiak_hami_flowchart_documentation.md](jiak_hami_flowchart_documentation.md): You Pick is owner-only; cuisine and vibe use OR within each filter group and AND across groups; rerolls cap at three; each member has one vote; ties are decided server-side. The flowchart TODO marks these alignments complete ([JIAK_HAMI_GAP_TODO.md](JIAK_HAMI_GAP_TODO.md); implementation at `19001c5`).
+- The group flow follows [jiak_hami_flowchart_documentation.md](jiak_hami_flowchart_documentation.md): You Pick is owner-only; the no-repeat rule applies to You Pick only and a finalised We Fight clears it (user, 2026-12-23); members stay on the countdown page while a fight is live (user, 2026-12-23); cuisine and vibe use OR within each filter group and AND across groups; rerolls cap at three; each member has one vote; ties are decided server-side. The flowchart TODO marks these alignments complete ([JIAK_HAMI_GAP_TODO.md](JIAK_HAMI_GAP_TODO.md); implementation at `19001c5`).
 - The mobile roadmap records these user choices: production API origin is `https://cincailah.suntzutechnologies.com`; ask before uploading guest data; guest mode and reminders remain local; activity, comments, and ratings stay web-only ([docs/MOBILE_ROADMAP.md](docs/MOBILE_ROADMAP.md)).
 - Follow [AGENTS.md](AGENTS.md): keep live, implemented, planned, and unverified separate; add a dated changelog entry with authorized work; this documentation request does not authorize deployment or scope changes.
 - [README.md](README.md), [QUICKSTART.md](QUICKSTART.md), [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md), and [LOGIN_AND_ACCESS.md](LOGIN_AND_ACCESS.md) are named as primary user docs by [docs/README.md](docs/README.md). The flowchart and mobile roadmap are the product/workflow references; deployment instructions do not prove the current runtime path.

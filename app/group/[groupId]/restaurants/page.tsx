@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { getSession } from '@/lib/session';
-import { redirect } from 'next/navigation';
+import { openGroupPage } from '@/lib/group-page';
 import RestaurantsPage from '@/components/RestaurantsPage';
 
 export default async function Restaurants({
@@ -8,12 +7,8 @@ export default async function Restaurants({
 }: {
   params: Promise<{ groupId: string }>;
 }) {
-  const session = await getSession();
   const { groupId } = await params;
-
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
+  await openGroupPage(groupId);
 
   const restaurants = await prisma.restaurant.findMany({
     where: { groupId },

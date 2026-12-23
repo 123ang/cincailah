@@ -1,3 +1,4 @@
+import { sameSitePath } from '@/lib/security';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import LoginPageClient from '@/components/LoginPageClient';
@@ -24,7 +25,7 @@ export default async function LoginPage({
 
   return (
     <LoginPageClient
-      redirectTo={params.redirect || ''}
+      redirectTo={sameSitePath(params.redirect)}
       error={params.error || ''}
       pendingCode={pendingCode}
     />

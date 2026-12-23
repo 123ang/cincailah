@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
-import { getSession } from '@/lib/session';
-import { redirect } from 'next/navigation';
+import { openGroupPage } from '@/lib/group-page';
+import { memberUserSelect } from '@/lib/response-shapes';
 import HistoryPage from '@/components/HistoryPage';
 
 export default async function History({
@@ -8,18 +8,14 @@ export default async function History({
 }: {
   params: Promise<{ groupId: string }>;
 }) {
-  const session = await getSession();
   const { groupId } = await params;
-
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
+  await openGroupPage(groupId);
 
   const decisions = await prisma.lunchDecision.findMany({
     where: { groupId },
     include: {
       chosenRestaurant: true,
-      creator: true,
+      creator: { select: memberUserSelect }, // never the whole user: this goes to the browser
     },
     orderBy: { createdAt: 'desc' },
     take: 50,

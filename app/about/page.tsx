@@ -59,8 +59,8 @@ export default function AboutPage() {
                 <div className="text-4xl mb-3">🥊</div>
                 <h3 className="font-black text-slate mb-2">We Fight Mode</h3>
                 <p className="text-sm text-gray-600">
-                  Democracy at the lunch table. Everyone votes in 15 minutes. Most votes wins.
-                  Ties are broken by fate.
+                  Democracy at the lunch table. Everyone votes before the timer runs out. Most
+                  votes wins. Ties are broken by fate.
                 </p>
               </div>
               <div>

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ImageUpload from '@/components/ImageUpload';
 import { useT } from '@/components/LocaleProvider';
+import { FIGHT_PULL_EVENT } from '@/lib/fight-events';
 import {
   CUISINE_TAGS,
   PRICE_LEVELS,
@@ -74,6 +75,41 @@ export default function AddRestaurantForm({
   const [photoUrl, setPhotoUrl] = useState(initialRestaurant?.photoUrl ?? '');
   const latitude = initialRestaurant?.latitude ?? null;
   const longitude = initialRestaurant?.longitude ?? null;
+
+  // A fight can start while someone is typing. Keep what they had for when they come back.
+  const draftKey = `cincailah:shopDraft:${groupId}:${restaurantId ?? 'new'}`;
+  useEffect(() => {
+    try {
+      const draft = JSON.parse(window.sessionStorage.getItem(draftKey) ?? 'null');
+      window.sessionStorage.removeItem(draftKey);
+      if (!draft) return;
+      setName(draft.name);
+      setCuisineTags(draft.cuisineTags);
+      setVibeTags(draft.vibeTags);
+      setPriceLevel(draft.priceLevel);
+      setHalal(draft.halal);
+      setVegOptions(draft.vegOptions);
+      setArea(draft.area);
+      setMapsUrl(draft.mapsUrl);
+      setPhotoUrl(draft.photoUrl);
+    } catch {
+      /* no usable draft */
+    }
+  }, [draftKey]);
+  useEffect(() => {
+    const keepDraft = () => {
+      try {
+        window.sessionStorage.setItem(
+          draftKey,
+          JSON.stringify({ name, cuisineTags, vibeTags, priceLevel, halal, vegOptions, area, mapsUrl, photoUrl }),
+        );
+      } catch {
+        /* storage blocked */
+      }
+    };
+    window.addEventListener(FIGHT_PULL_EVENT, keepDraft);
+    return () => window.removeEventListener(FIGHT_PULL_EVENT, keepDraft);
+  }, [draftKey, name, cuisineTags, vibeTags, priceLevel, halal, vegOptions, area, mapsUrl, photoUrl]);
 
   const suggestions = Array.from(new Set([...areaSuggestions, ...EXAMPLE_AREAS]));
 

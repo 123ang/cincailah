@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/prisma';
-import { getSession } from '@/lib/session';
-import { redirect } from 'next/navigation';
+import { openGroupPage } from '@/lib/group-page';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import DecidePage from '@/components/DecidePage';
+import { timeOfDay } from '@/components/arena/cast';
 import type { Metadata } from 'next';
-import { requireGroupMembership } from '@/lib/group-access';
 import { memberUserSelect } from '@/lib/response-shapes';
 
 export const metadata: Metadata = { title: 'Decide' };
@@ -13,19 +13,10 @@ export default async function GroupHome({
 }: {
   params: Promise<{ groupId: string }>;
 }) {
+  const { groupId } = await params;
+  const { userId, displayName } = await openGroupPage(groupId);
+
   try {
-    const session = await getSession();
-    const { groupId } = await params;
-
-    if (!session?.isLoggedIn || !session?.userId) {
-      redirect('/login?redirect=' + encodeURIComponent('/group/' + groupId));
-    }
-
-    const membership = await requireGroupMembership(session.userId, groupId);
-    if (!membership) {
-      redirect('/groups?error=forbidden');
-    }
-
     const group = await prisma.group.findUnique({
       where: { id: groupId },
       include: {
@@ -49,7 +40,7 @@ export default async function GroupHome({
         take: 3,
       }),
       prisma.restaurant.count({ where: { groupId, isActive: true } }),
-      prisma.userPreferences.findUnique({ where: { userId: session.userId } }),
+      prisma.userPreferences.findUnique({ where: { userId } }),
     ]);
 
     return (
@@ -58,12 +49,14 @@ export default async function GroupHome({
         group={group}
         recentDecisions={recentDecisions}
         activeRestaurantsCount={activeRestaurantsCount}
-        currentUserId={session.userId}
-        displayName={session.displayName || ''}
+        currentUserId={userId}
+        displayName={displayName}
         userPrefs={userPrefs ?? null}
+        fightTime={timeOfDay(new Date())}
       />
     );
   } catch (err) {
+    unstable_rethrow(err); // redirects travel as errors
     console.error('Group home error:', err);
     redirect('/login?error=session');
   }

@@ -1,26 +1,36 @@
-import { getSession } from '@/lib/session';
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import VotePageClient from '@/components/VotePageClient';
+import { getFightRecord } from '@/lib/fight-record';
+import { isUuid, openGroupPage } from '@/lib/group-page';
+import { prisma } from '@/lib/prisma';
+
+export const metadata: Metadata = { title: 'We Fight' };
 
 export default async function ExistingVotePage({
   params,
 }: {
   params: Promise<{ groupId: string; decisionId: string }>;
 }) {
-  const session = await getSession();
   const { groupId, decisionId } = await params;
+  const { userId } = await openGroupPage(groupId, decisionId);
 
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
+  const fight = isUuid(decisionId)
+    ? await prisma.lunchDecision.findFirst({
+        where: { id: decisionId, groupId, modeUsed: 'we_fight' },
+        select: { createdAt: true },
+      })
+    : null;
+  if (!fight) redirect(`/group/${groupId}/vote`);
 
   return (
     <VotePageClient
+      key={decisionId}
       groupId={groupId}
-      userId={session.userId}
-      displayName={session.displayName || 'User'}
+      userId={userId}
       filters={{}}
       initialDecisionId={decisionId}
+      record={await getFightRecord(groupId, fight.createdAt)}
     />
   );
 }

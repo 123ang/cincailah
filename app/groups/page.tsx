@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import MyGroupsClient from '@/components/MyGroupsClient';
@@ -21,7 +21,6 @@ export default async function MyGroupsPage() {
       include: {
         group: {
           include: {
-            creator: true,
             _count: {
               select: { members: true, restaurants: true },
             },
@@ -51,6 +50,7 @@ export default async function MyGroupsPage() {
       />
     );
   } catch (error) {
+    unstable_rethrow(error); // redirects travel as errors
     console.error('My Groups error:', error);
     redirect('/login?error=session');
   }

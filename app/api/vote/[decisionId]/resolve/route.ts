@@ -30,8 +30,11 @@ export async function POST(
     if (result.status === 'open') {
       return NextResponse.json({ error: 'Voting is still open' }, { status: 409 });
     }
-    if (result.status === 'invalid') {
-      return NextResponse.json({ error: result.error }, { status: 400 });
+    if (result.status !== 'resolved') {
+      return NextResponse.json(
+        { error: result.status === 'invalid' ? result.error : 'Vote has no result' },
+        { status: 400 },
+      );
     }
 
     return NextResponse.json({

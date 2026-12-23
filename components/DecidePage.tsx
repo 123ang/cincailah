@@ -8,6 +8,9 @@ import { formatDate } from '@/lib/utils';
 import { CUISINE_TAGS, PRICE_LEVEL_LABEL, VIBE_TAGS, priceLevelFromRange } from '@/lib/restaurant-meta';
 import { getVoteExpiry } from '@/lib/vote-resolution';
 import { useT } from '@/components/LocaleProvider';
+import { Duel } from '@/components/arena/Poster';
+import Stage from '@/components/arena/Stage';
+import type { TimeOfDay } from '@/components/arena/cast';
 
 type BudgetFilter = '' | 'kering' | 'ok' | 'belanja';
 type DecisionMode = 'you_pick' | 'we_fight';
@@ -68,6 +71,8 @@ interface DecidePageProps {
   currentUserId: string;
   displayName: string;
   userPrefs?: UserPrefs | null;
+  /** Worked out on the server, so the first paint already has the right sky. */
+  fightTime: TimeOfDay;
 }
 
 function budgetFromDefault(defaultBudget?: number): BudgetFilter {
@@ -123,6 +128,7 @@ export default function DecidePage({
   currentUserId,
   displayName,
   userPrefs,
+  fightTime,
 }: DecidePageProps) {
   const router = useRouter();
   const t = useT();
@@ -231,6 +237,7 @@ export default function DecidePage({
 
   const activeFilterCount = Math.max(0, activeChips.length - (filters.budgetFilter ? 0 : 1));
   const isFight = activeMode === 'we_fight';
+  const chip = isFight ? 'fx-hero-chip' : 'bg-white/20';
 
   return (
     <div className="max-w-md mx-auto px-4 pb-6">
@@ -404,24 +411,37 @@ export default function DecidePage({
         </div>
       ) : null}
 
-      <section className="brand-card mt-4 rounded-[1.75rem] p-5 shadow-2xl shadow-sambal/20 overflow-hidden relative">
-        <div className="absolute -right-14 -top-12 h-44 w-44 rounded-full border-[22px] border-white/70 border-l-transparent rotate-[-24deg] dark:border-orange-500/40 dark:border-l-transparent" />
-        <div className="absolute -left-12 bottom-3 h-28 w-28 rounded-full bg-white/10 dark:bg-orange-500/10" />
+      <section
+        className={`mt-4 rounded-[1.75rem] p-5 shadow-2xl shadow-sambal/20 overflow-hidden relative ${isFight ? 'fx-hero' : 'brand-card'}`}
+      >
+        {isFight ? (
+          <>
+            <Stage time={fightTime} />
+            <Duel />
+          </>
+        ) : (
+          <>
+            <div className="absolute -right-14 -top-12 h-44 w-44 rounded-full border-[22px] border-white/70 border-l-transparent rotate-[-24deg] dark:border-orange-500/40 dark:border-l-transparent" />
+            <div className="absolute -left-12 bottom-3 h-28 w-28 rounded-full bg-white/10 dark:bg-orange-500/10" />
+          </>
+        )}
 
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 font-black">
+            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-black ${chip}`}>
               <span className="h-2 w-2 rounded-full bg-pandan" />
               {group.name}
             </span>
-            <span className="rounded-full bg-white/20 px-3 py-1 font-semibold">
+            <span className={`rounded-full px-3 py-1 font-semibold ${chip}`}>
               {t('{count} members', { count: group.members.length })}
             </span>
-            <span className="rounded-full bg-white/20 px-3 py-1 font-mono font-semibold">{group.makanCode}</span>
+            <span className={`rounded-full px-3 py-1 font-mono font-semibold ${chip}`}>{group.makanCode}</span>
           </div>
 
           <div className="mt-7 text-center">
-            <p className="text-sm font-semibold text-white/75 dark:text-gray-300">
+            <p
+              className={`text-sm font-semibold ${isFight ? 'fx-hero-chip mx-auto w-fit px-3 py-1' : 'text-white/75 dark:text-gray-300'}`}
+            >
               {!isOwner
                 ? t('Vote with your group on today’s spots')
                 : filterSource === 'last'
@@ -447,7 +467,9 @@ export default function DecidePage({
                 {isFight ? t('Tap once to enter vote page') : t('Tap once to decide')}
               </span>
             </button>
-            <p className="mt-4 text-xs font-semibold text-white/70 dark:text-gray-400">
+            <p
+              className={`mt-4 text-xs font-semibold ${isFight ? 'fx-hero-chip mx-auto w-fit px-3 py-1' : 'text-white/70 dark:text-gray-400'}`}
+            >
               {activeRestaurantsCount > 0
                 ? t('{count} restaurants available', { count: activeRestaurantsCount })
                 : t('No restaurants yet - add some first')}

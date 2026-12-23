@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { haversineKm } from '@/lib/utils';
-import { playSoundEffect } from '@/lib/sound';
+import { playSound, preloadSounds, stopSound } from '@/lib/sound';
 import { PRICE_LEVEL_HINT, PRICE_LEVEL_LABEL, priceLevelFromRange, tagsFromJson } from '@/lib/restaurant-meta';
 import { useT } from '@/components/LocaleProvider';
 import { fireConfetti } from '@/lib/confetti';
@@ -68,15 +68,10 @@ export default function RouletteSpinner({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rotationRef = useRef(0);
   const animationRef = useRef<number | undefined>(undefined);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const celebratedRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const a = new Audio('/sounds/winner.mp3');
-    a.preload = 'auto';
-    a.volume = 0.6;
-    audioRef.current = a;
+    preloadSounds(['tick', 'winner']);
     // Ask for geolocation silently — used to show distance on the winner reveal
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -84,10 +79,11 @@ export default function RouletteSpinner({
         () => { /* permission denied or unavailable — ignore */ }
       );
     }
+    return () => stopSound('winner');
   }, []);
 
   const celebrate = useCallback(() => {
-    playSoundEffect(audioRef.current);
+    void playSound('winner', { volume: 0.6 });
     try {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         navigator.vibrate?.([80, 40, 140]);
@@ -198,6 +194,8 @@ export default function RouletteSpinner({
       const alignDeg = ((270 - (winnerIndex + 0.5) * sliceDeg) % 360 + 360) % 360;
       const fullSpins = allCandidates.length === 1 ? 2 : 5;
       const targetAngle = fullSpins * 360 + alignDeg;
+      let lastEdge = 0;
+      let lastTickAt = 0;
 
       const animate = () => {
         const elapsed = Date.now() - startTime;
@@ -207,6 +205,14 @@ export default function RouletteSpinner({
         rotationRef.current = currentRotation;
 
         drawWheel(ctx, centerX, centerY, radius, allCandidates, currentRotation);
+
+        // One tick each time a slice edge passes the needle.
+        const edge = Math.floor((currentRotation + 90) / sliceDeg);
+        if (edge !== lastEdge && elapsed - lastTickAt > 45) {
+          lastEdge = edge;
+          lastTickAt = elapsed;
+          void playSound('tick', { volume: 0.5 });
+        }
 
         if (progress < 1) {
           animationRef.current = requestAnimationFrame(animate);

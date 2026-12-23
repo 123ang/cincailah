@@ -1,5 +1,5 @@
-import { getSession } from '@/lib/session';
-import { redirect } from 'next/navigation';
+import { openGroupPage } from '@/lib/group-page';
+import { parseFiltersParam } from '@/lib/schemas';
 import RouletteSpinner from '@/components/RouletteSpinner';
 
 export default async function DecidePage({
@@ -9,20 +9,16 @@ export default async function DecidePage({
   params: Promise<{ groupId: string }>;
   searchParams: Promise<{ filters?: string }>;
 }) {
-  const session = await getSession();
   const { groupId } = await params;
+  const { userId } = await openGroupPage(groupId);
   const search = await searchParams;
 
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
-
-  const filters = search.filters ? JSON.parse(decodeURIComponent(search.filters)) : {};
+  const filters = parseFiltersParam(search.filters);
 
   return (
     <RouletteSpinner
       groupId={groupId}
-      userId={session.userId}
+      userId={userId}
       filters={filters}
     />
   );

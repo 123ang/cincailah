@@ -131,7 +131,15 @@ export default function MyGroupsClient({
                     <div className="flex gap-4 text-xs text-gray-400">
                       <span>{group.memberCount} members</span>
                       <span>{group.restaurantCount} restaurants</span>
-                      <span>Joined {new Date(group.createdAt).toLocaleDateString()}</span>
+                      <span>
+                        Since{' '}
+                        {new Date(group.createdAt).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          timeZone: 'Asia/Kuala_Lumpur',
+                        })}
+                      </span>
                     </div>
                   </div>
                   <button

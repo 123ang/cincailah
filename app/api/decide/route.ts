@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
       groupId,
       userId: userId,
       filters,
+      mode: 'you_pick',
     });
 
     if (!group) {

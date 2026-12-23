@@ -18,7 +18,7 @@ import {
 import { useLocalStorage } from '@/lib/useLocalStorage';
 import MakanCodeInput from '@/components/MakanCodeInput';
 import PublicSiteNav from '@/components/PublicSiteNav';
-import { playSoundEffect } from '@/lib/sound';
+import { playSound, preloadSounds, stopSound } from '@/lib/sound';
 import { useT } from '@/components/LocaleProvider';
 
 type Mode = 'food' | 'favorite' | 'category';
@@ -72,15 +72,10 @@ export default function SoloPage() {
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Preload winner sound once
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const a = new Audio('/sounds/winner.mp3');
-    a.preload = 'auto';
-    a.volume = 0.6;
-    audioRef.current = a;
+    preloadSounds(['tick', 'winner']);
+    return () => stopSound('winner');
   }, []);
 
   // Clean up any running timers on unmount
@@ -200,7 +195,7 @@ export default function SoloPage() {
   };
 
   const celebrate = () => {
-    playSoundEffect(audioRef.current);
+    void playSound('winner', { volume: 0.6 });
     try {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         navigator.vibrate?.([80, 40, 140]);
@@ -234,6 +229,7 @@ export default function SoloPage() {
     intervalRef.current = setInterval(() => {
       const flick = pool[Math.floor(Math.random() * pool.length)];
       setPicked(flick);
+      void playSound('tick', { volume: 0.4 });
     }, SHUFFLE_TICK_MS);
 
     timeoutRef.current = setTimeout(() => {

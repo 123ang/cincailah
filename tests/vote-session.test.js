@@ -79,8 +79,10 @@ test('vote sharing uses the live decision link instead of a fresh start link', (
   const webClient = readFileSync(join(root, 'components/VotePageClient.tsx'), 'utf8');
 
   // Built after mount (window is not available during server rendering).
-  assert.match(webClient, /setVoteUrl\(\s*decisionId/);
-  assert.match(webClient, /\/vote\/\$\{decisionId\}/);
+  assert.match(
+    webClient,
+    /setVoteUrl\(`\$\{window\.location\.origin\}\/group\/\$\{groupId\}\/vote\/\$\{decisionId\}`\)/,
+  );
   assert.match(webClient, /value=\{voteUrl\}/);
   assert.match(webClient, /writeText\(voteUrl\)/);
 });

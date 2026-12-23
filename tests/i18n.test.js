@@ -12,7 +12,7 @@ const { zh } = require('../lib/locales/zh.ts');
 const root = path.resolve(__dirname, '..');
 
 function literalKeys() {
-  const files = fs.readdirSync(path.join(root, 'components'))
+  const files = fs.readdirSync(path.join(root, 'components'), { recursive: true })
     .filter((f) => f.endsWith('.tsx'))
     .map((f) => path.join(root, 'components', f))
     .concat(path.join(root, 'lib/utils.ts'));

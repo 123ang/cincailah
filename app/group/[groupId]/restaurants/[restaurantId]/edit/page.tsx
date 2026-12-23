@@ -1,5 +1,5 @@
-import { notFound, redirect } from 'next/navigation';
-import { getSession } from '@/lib/session';
+import { notFound } from 'next/navigation';
+import { openGroupPage } from '@/lib/group-page';
 import { prisma } from '@/lib/prisma';
 import { ensureRestaurantAccessible } from '@/lib/group-access';
 import AddRestaurantForm from '@/components/AddRestaurantForm';
@@ -10,14 +10,10 @@ export default async function EditRestaurantPage({
 }: {
   params: Promise<{ groupId: string; restaurantId: string }>;
 }) {
-  const session = await getSession();
   const { groupId, restaurantId } = await params;
+  const { userId } = await openGroupPage(groupId);
 
-  if (!session.isLoggedIn || !session.userId) {
-    redirect('/');
-  }
-
-  const access = await ensureRestaurantAccessible(restaurantId, session.userId);
+  const access = await ensureRestaurantAccessible(restaurantId, userId);
   if (!access) {
     notFound();
   }

@@ -1,7 +1,7 @@
 require('sucrase/register/ts');
 
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const test = require('node:test');
 
@@ -98,4 +98,16 @@ test('email verification does not gate login or ask users to verify', () => {
   assert.doesNotMatch(session, /emailVerified:\s*true|&&\s*user\.emailVerified/);
   assert.doesNotMatch(profileClient, /Resend verification email|Unverified/);
   assert.doesNotMatch(mobileProfile, /Email not verified/);
+});
+
+test('pages and answers never load a whole user row for someone else to see', () => {
+  // `creator: true` once put password hashes and reset tokens into the History page.
+  const files = ['app', 'lib'].flatMap((folder) =>
+    readdirSync(join(root, folder), { recursive: true })
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => join(folder, file)),
+  );
+  for (const file of files) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /\b(creator|user|author): true\b/, file);
+  }
 });

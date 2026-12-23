@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import LocaleProvider from '@/components/LocaleProvider';
+import FightWatcher from '@/components/FightWatcher';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://cincailah.com';
 
@@ -84,7 +85,10 @@ export default function RootLayout({
       </head>
       <body className="font-sans">
         <ServiceWorkerRegister />
-        <LocaleProvider>{children}</LocaleProvider>
+        <LocaleProvider>
+          {children}
+          <FightWatcher />
+        </LocaleProvider>
       </body>
     </html>
   );
