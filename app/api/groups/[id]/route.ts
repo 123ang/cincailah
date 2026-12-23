@@ -66,7 +66,11 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       return NextResponse.json({ error: 'Only the admin can delete this group' }, { status: 403 });
     }
 
-    await prisma.group.delete({ where: { id } });
+    // Fights first: the database keeps a shop for as long as a fight still lists it.
+    await prisma.$transaction([
+      prisma.lunchDecision.deleteMany({ where: { groupId: id } }),
+      prisma.group.delete({ where: { id } }),
+    ]);
 
     if (session && session.activeGroupId === id) {
       session.activeGroupId = undefined;

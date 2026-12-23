@@ -66,23 +66,13 @@ export default async function JoinByCodePage({
   const session = await getSession();
 
   if (session?.isLoggedIn && session.userId) {
-    const existing = await prisma.groupMember.findFirst({
-      where: { userId: session.userId, groupId: group.id },
+    // One statement, so opening the link twice (or already being a member) is harmless.
+    await prisma.groupMember.createMany({
+      data: [{ userId: session.userId, groupId: group.id, role: 'member' }],
+      skipDuplicates: true,
     });
 
-    if (!existing) {
-      await prisma.groupMember.create({
-        data: {
-          userId: session.userId,
-          groupId: group.id,
-          role: 'member',
-        },
-      });
-    }
-
-    session.activeGroupId = group.id;
-    await session.save();
-
+    // The group itself becomes the active one in GroupShell: a page may not write the session cookie.
     redirect(`/group/${group.id}`);
   }
 

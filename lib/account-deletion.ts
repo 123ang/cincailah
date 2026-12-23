@@ -68,6 +68,8 @@ export async function deleteUserAccount(prisma: PrismaLike, userId: string) {
     const decisionOptionFilters = [
       ownedRestaurantIds.length > 0 ? { restaurantId: { in: ownedRestaurantIds } } : null,
       ownedDecisionIds.length > 0 ? { decisionId: { in: ownedDecisionIds } } : null,
+      // The database keeps a shop for as long as a fight still lists it, so the group's fights go first.
+      ownedGroupIds.length > 0 ? { decision: { groupId: { in: ownedGroupIds } } } : null,
     ].filter(Boolean);
 
     if (decisionOptionFilters.length > 0) {

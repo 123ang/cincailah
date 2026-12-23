@@ -41,6 +41,7 @@ export default async function GroupLayout({
         groupId={groupId}
         groupName={membership.group.name}
         makanCode={membership.group.makanCode}
+        isActive={session.activeGroupId === groupId}
       >
         {children}
       </GroupShell>

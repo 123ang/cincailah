@@ -111,3 +111,12 @@ test('pages and answers never load a whole user row for someone else to see', ()
     assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /\b(creator|user|author): true\b/, file);
   }
 });
+
+test('pages never write the session cookie (Next.js answers that with an error page)', () => {
+  const pages = readdirSync(join(root, 'app'), { recursive: true }).filter((file) => /(^|[\\/])(page|layout)\.tsx$/.test(file));
+  assert.ok(pages.length > 10);
+  for (const file of pages) {
+    const source = readFileSync(join(root, 'app', file), 'utf8');
+    assert.doesNotMatch(source, /session\.(save|destroy)\(|cookies\(\)\)?\.(set|delete)\(/, file);
+  }
+});

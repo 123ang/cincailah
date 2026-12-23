@@ -92,4 +92,7 @@ test('deleteUserAccount removes dependent data before deleting the user', async 
     'user.delete',
   ]);
   assert.deepEqual(calls.at(-1), ['user.delete', { where: { id: 'user-1' } }]);
+  // Without this the database refuses to delete the shops of a group that ever held a fight.
+  const [, options] = calls.find(([name]) => name === 'decisionOption.deleteMany');
+  assert.deepEqual(options.where.OR.at(-1), { decision: { groupId: { in: ['group-owned'] } } });
 });
