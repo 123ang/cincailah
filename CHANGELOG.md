@@ -18,6 +18,8 @@ Nothing in progress.
 - **Changed:** every fight draws from all shops. The no-repeat rule now applies to You Pick only, and a finalised fight clears it. No shop is ever deleted (Claude).
 - **Fixed:** the result is recorded when time is up even if nobody has the page open or the server restarted; before, such votes stayed without a result (`lib/vote-timer.ts`). Two people starting at once get one fight, fast taps give one ballot, and a last-second vote is either counted or refused (Claude).
 - **Fixed:** sound on phones (Web Audio instead of `<audio>` elements), confetti that the site's own security policy blocked, an error page for people whose password was changed on another device, and a date mismatch on My Groups (Claude).
+- **Fixed:** You Pick starts over once every matching shop was picked in the last week; before, a group with few shops was told its filters were too picky (`app/api/decide/route.ts`) (Claude).
+- **Fixed:** phone layout: the landing page and top bar no longer run off the screen, the wheel stays round at 320 px, headlines on Solo and You Pick are not crossed by the decoration, and short pages show one background (Claude; checks: 23 pages at 8 width and language combinations).
 - **Security:** the History page sent complete user records (including password hashes and reset tokens) of decision makers to the browsers of their group; it now sends only name and picture, and a test guards it (Claude).
 - **Security:** login only follows `?redirect=` links that stay on this site; names are escaped in vote emails (Claude).
 - **Decision:** once voting starts, people stay on the countdown page until the result; shops reset after every finalised vote; History keeps every result; a fight pulls everyone in, with sound (user).

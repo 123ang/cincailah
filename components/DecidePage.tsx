@@ -433,7 +433,7 @@ export default function DecidePage({
               {group.name}
             </span>
             <span className={`rounded-full px-3 py-1 font-semibold ${chip}`}>
-              {t('{count} members', { count: group.members.length })}
+              {group.members.length === 1 ? t('1 member') : t('{count} members', { count: group.members.length })}
             </span>
             <span className={`rounded-full px-3 py-1 font-mono font-semibold ${chip}`}>{group.makanCode}</span>
           </div>

@@ -45,11 +45,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Group not found' }, { status: 404 });
     }
 
-    let candidates = eligibleCandidates;
-
     // Exclude already-shown winners from this reroll session
-    if (excludeList.length > 0) {
-      candidates = candidates.filter((r) => !excludeList.includes(r.id));
+    const notShownYet = (shops: typeof eligibleCandidates) =>
+      shops.filter((r) => !excludeList.includes(r.id));
+    let candidates = notShownYet(eligibleCandidates);
+
+    // Been to all of them recently: start over instead of offering nothing.
+    if (candidates.length === 0 && !filters?.allowRepeatPicks) {
+      const everything = await getEligibleRestaurants({
+        groupId,
+        userId,
+        filters: { ...filters, allowRepeatPicks: true },
+        mode: 'you_pick',
+      });
+      candidates = notShownYet(everything.candidates);
     }
 
     // 4. Check if we have candidates

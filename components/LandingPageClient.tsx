@@ -47,7 +47,7 @@ function LogoRoulettePreview() {
   const [spinKey, setSpinKey] = useState(0);
 
   return (
-    <div className="relative mx-auto max-w-md">
+    <div className="relative mx-auto w-full max-w-md">
       <div className="relative overflow-hidden rounded-[2rem] bg-sambal p-5 pt-6 text-white shadow-2xl shadow-sambal/20">
         <div className="pointer-events-none absolute -right-48 top-40 hidden h-80 w-80 rotate-[-24deg] rounded-full border-[34px] border-white/70 border-l-transparent sm:block" />
         <div className="pointer-events-none absolute -left-16 bottom-24 h-36 w-36 rounded-full bg-white/10" />
@@ -78,7 +78,7 @@ function LogoRoulettePreview() {
             </p>
           </div>
 
-          <div className="relative mx-auto mt-8 h-72 w-72 max-w-full">
+          <div className="relative mx-auto mt-8 aspect-square w-72 max-w-full">
             <div className="needle-tick absolute left-1/2 top-[-0.45rem] z-[4] h-16 w-10 -translate-x-1/2 drop-shadow-lg">
               <div className="h-full w-full rounded-2xl bg-white [clip-path:polygon(50%_100%,8%_12%,92%_12%)]" />
               <div className="absolute left-1/2 top-5 h-3 w-3 -translate-x-1/2 rounded-full bg-sambal" />
@@ -175,7 +175,7 @@ export default function LandingPageClient() {
       <PublicSiteNav />
 
       <main>
-        <section className="mx-auto grid min-h-[calc(100vh-74px)] max-w-6xl items-center gap-8 px-4 py-8 lg:grid-cols-[1.02fr_0.98fr] lg:py-14">
+        <section className="mx-auto grid min-h-[calc(100vh-74px)] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-8 lg:grid-cols-[1.02fr_0.98fr] lg:py-14">
           <LogoRoulettePreview />
 
           <div className="relative">

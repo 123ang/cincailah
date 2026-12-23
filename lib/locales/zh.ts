@@ -1,5 +1,6 @@
 // Simplified Chinese UI text, keyed by the English source string (see lib/i18n.ts).
 export const zh: Record<string, string> = {
+  "1 member": "1 位成员",
   "1 option in the mix!": "共 1 个选项！",
   "1 reroll left": "剩 1 次重抽",
   "1 vote": "1 票",

@@ -1,5 +1,6 @@
 // Bahasa Melayu UI text, keyed by the English source string (see lib/i18n.ts).
 export const ms: Record<string, string> = {
+  "1 member": "1 ahli",
   "1 option in the mix!": "1 pilihan dalam senarai!",
   "1 reroll left": "1 putaran lagi",
   "1 vote": "1 undi",

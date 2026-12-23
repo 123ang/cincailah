@@ -327,7 +327,7 @@ export default function SoloPage() {
             justWon ? 'scale-[1.01]' : ''
           }`}
         >
-          <div className="pointer-events-none absolute -right-36 top-24 h-80 w-80 rotate-[-24deg] rounded-full border-[34px] border-white/70 border-l-transparent" />
+          <div className="pointer-events-none absolute -right-36 top-24 hidden h-80 w-80 rotate-[-24deg] rounded-full border-[34px] border-white/70 border-l-transparent sm:block" />
           <div className="pointer-events-none absolute -left-16 bottom-28 h-36 w-36 rounded-full bg-white/10" />
 
           <div className="relative z-[1]">
@@ -353,7 +353,7 @@ export default function SoloPage() {
               </p>
             </div>
 
-            <div className="relative mx-auto mt-8 h-72 w-72 max-w-full">
+            <div className="relative mx-auto mt-8 aspect-square w-72 max-w-full">
               <div className={`${isShuffling ? 'needle-tick' : ''} absolute left-1/2 top-[-0.45rem] z-[4] h-16 w-10 -translate-x-1/2 drop-shadow-lg`}>
                 <div className="h-full w-full rounded-2xl bg-white [clip-path:polygon(50%_100%,8%_12%,92%_12%)]" />
                 <div className="absolute left-1/2 top-5 h-3 w-3 -translate-x-1/2 rounded-full bg-sambal" />

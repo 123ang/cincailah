@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  /* The page background is painted on the root: keep it as tall as the screen. */
+  html {
+    min-height: 100%;
+  }
+
   body {
     @apply bg-cream text-slate;
     background-image:

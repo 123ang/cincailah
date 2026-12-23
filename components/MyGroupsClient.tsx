@@ -78,13 +78,13 @@ export default function MyGroupsClient({
         <div className="flex gap-3 mb-6">
           <Link
             href="/groups/create"
-            className="flex-1 btn-cincai text-white font-bold py-3.5 rounded-xl text-sm text-center"
+            className="flex flex-1 items-center justify-center btn-cincai text-white font-bold px-2 py-3.5 rounded-xl text-sm text-center"
           >
             + Create New Group
           </Link>
           <Link
             href="/groups/join"
-            className="flex-1 bg-white border-2 border-sambal text-sambal font-bold py-3.5 rounded-xl text-sm text-center hover:bg-sambal hover:text-white transition dark:bg-gray-900"
+            className="flex flex-1 items-center justify-center bg-white border-2 border-sambal text-sambal font-bold px-2 py-3.5 rounded-xl text-sm text-center hover:bg-sambal hover:text-white transition dark:bg-gray-900"
           >
             Join Existing Group
           </Link>
@@ -110,10 +110,10 @@ export default function MyGroupsClient({
                 }`}
                 onClick={() => handleSelectGroup(group.id)}
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-lg font-black text-slate dark:text-white">{group.name}</h3>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                      <h3 className="text-lg font-black text-slate dark:text-white break-words min-w-0">{group.name}</h3>
                       {activeGroupId === group.id && (
                         <span className="text-xs bg-pandan text-white px-2 py-0.5 rounded-full font-bold">
                           Active
@@ -128,8 +128,8 @@ export default function MyGroupsClient({
                     <p className="text-sm text-gray-500 mb-3">
                       Makan Code: <span className="font-mono font-bold text-sambal">{group.makanCode}</span>
                     </p>
-                    <div className="flex gap-4 text-xs text-gray-400">
-                      <span>{group.memberCount} members</span>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-400">
+                      <span>{group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}</span>
                       <span>{group.restaurantCount} restaurants</span>
                       <span>
                         Since{' '}
@@ -147,7 +147,7 @@ export default function MyGroupsClient({
                       e.stopPropagation();
                       handleSelectGroup(group.id);
                     }}
-                    className="btn-cincai text-white font-bold px-6 py-2 rounded-xl text-sm"
+                    className="btn-cincai shrink-0 text-white font-bold px-6 py-2 rounded-xl text-sm"
                   >
                     Open
                   </button>
