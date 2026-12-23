@@ -1,6 +1,6 @@
 # Cincailah — project brief
 
-Snapshot: **2026-10-24 MYT**, written by Codex from a full repo read, reviewed by Claude. Dated orientation, not a live dashboard: recheck Git and runtime before status claims. History lives in [CHANGELOG.md](CHANGELOG.md).
+Snapshot: **2026-10-24 MYT**, written by Codex from a full repo read, reviewed by Claude; We Fight, deployment and live status updated **2026-12-23** by Claude. Dated orientation, not a live dashboard: recheck Git and runtime before status claims. History lives in [CHANGELOG.md](CHANGELOG.md).
 
 ## What it is
 
@@ -8,10 +8,10 @@ Cincailah (“Makan Mana?”) is a Malaysian food-choice app for deciding where 
 
 ## Where things are
 
-- Local checkout: `/Users/123ang/Desktop/Websites/cincailah`; branch `main`, current commit `5b59e7a` (`git branch`; facts 2026-10-24).
+- Local checkout: `/Users/123ang/Desktop/Websites/cincailah`; branch `main`.
 - GitHub: [`123ang/cincailah`](https://github.com/123ang/cincailah), public, default branch `main` (facts 2026-10-24).
-- Runtime copy: `~/server-runtime/projects/cincailah`, commit `19001c5` on `main`; Docker container `server-restore-cincailah-1` was reported running (facts 2026-10-24). Commit `5b59e7a` adds only agent documentation, so the runtime commit includes the current application source (git `show 5b59e7a`; facts 2026-10-24).
-- Public URL: [https://cincailah.suntzutechnologies.com](https://cincailah.suntzutechnologies.com) returned HTTPS 200 when checked on 2026-10-24; this only confirms a response (facts 2026-10-24).
+- Runtime copy: `~/server-runtime/projects/cincailah`, commit `9d32c28` on `main`, bind-mounted into Docker container `server-restore-cincailah-1`; later commits on 2026-12-23 change documentation only (checked 2026-12-23).
+- Public URL: [https://cincailah.suntzutechnologies.com](https://cincailah.suntzutechnologies.com) through a Cloudflare tunnel and the nginx container `server-restore-gateway`, hence `TRUSTED_PROXY_HOPS=2` in the live env (checked 2026-12-23).
 
 ## Technology
 
@@ -51,6 +51,7 @@ Commands below are documented in [package.json](package.json), [README.md](READM
 - Automated tests: `npm test` (`node --test tests/*.test.js`). Test files are present; no tests were run for this documentation update.
 - Web lint and build: `npm run lint` and `npm run build`. These commands are documented, not verified here; `npm run lint` maps to `next lint`.
 - Local health helper: `scripts/check-local-health.sh` checks required environment variables, Prisma/database access, and `/api/health`; documented, not run.
+- Live deploy on this Mac (used 2026-12-23): `~/server-runtime/candidates/cincailah-STAGE.sh <commit>` builds that commit for Linux beside the live site, then `cincailah-DEPLOY.sh <short>` checks that no vote is running, prepares a rollback in `~/server-runtime/rollback/`, switches and smoke-checks. Both refuse to run when the lock file or the Prisma schema differs from live.
 - VPS deploy script: `./deploy.sh` pulls, installs, generates Prisma, pushes the schema by default, builds, restarts PM2, then checks health. It has `--no-git`, `--no-db`, and `--no-install` options. Documented, not verified as the active deployment path; review the database and restart effects before use.
 - Mobile development: `cd mobile && npm install && npm run start`; mobile lint is `cd mobile && npm run lint`.
 - Mobile release commands are in `mobile/package.json` and [mobile/eas.json](mobile/eas.json), including `npm run build:ios`, `npm run testflight`, and `npm run build:apk:prod`; documented, not run or verified here.
@@ -59,9 +60,8 @@ Commands below are documented in [package.json](package.json), [README.md](READM
 
 ### Live (verified)
 
-- A Docker container named `server-restore-cincailah-1` was reported running on this Mac on 2026-10-24. The public site returned HTTPS 200 on that date (facts 2026-10-24).
-- Runtime source is at `19001c5`; local `main` is `5b59e7a`. The only commit between them changes `AGENTS.md`, `CLAUDE.md`, and `PROJECT_BRIEF.md`, not application source (`git show 5b59e7a`; facts 2026-10-24).
-- The supplied facts do not record a current `/api/health` result, a business-flow check, or the deployment date. The HTTP 200 is not proof that those flows work.
+- `9d32c28` went live on 2026-12-23. `/api/health` answers ok with its database; the files served are byte-identical to the tested build; public pages load in Chromium and WebKit without app errors (checked 2026-12-23).
+- Signed-in flows (sign-up, invites, groups, spots, You Pick, We Fight, History, account chores) passed in a browser on that same Linux build with a throw-away database, not on the live database: a fight there would pull in and email real members (2026-12-23).
 
 ### Built, not verified live
 
@@ -82,10 +82,12 @@ Nothing in progress. The merged remote branch `codex-redesign-fast-decide-and-fi
 
 ### Known issues and unknowns
 
-- Runtime deployment date, exact container image, current API health, database health today, email delivery, mobile distribution status, and end-to-end user journeys were not confirmed by the supplied facts.
+- Not confirmed: email delivery from the live site, the mobile distribution status, and how the music sounds to a person (levels and timing were measured, nobody has listened yet).
+- Votes from before 2026-12-23 that never got a result stay as they are; new ones are always recorded.
+- Members with the site closed are not pulled into a fight; they get an email. Web push needs VAPID keys, which are not set.
+- The Expo app has none of the new fight screens; its API calls still match (compared in source, 2026-12-23).
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) has stale statements: production rate limiting uses PostgreSQL by default (`lib/ratelimit.ts`), `tokenVersion` validation/invalidation is implemented (`lib/mobile-auth.ts`, `lib/session.ts`, `app/api/auth/logout-all/route.ts`), and test files exist under `tests/` despite the doc saying there are no unit tests.
 - `docs/README.md` points to historical root documents that are absent from this checkout, including `BUILD_SUMMARY.md`, `ROADMAP.md`, and `V2_PLAN.md`. `mobile/README.md` describes the generic Expo Router starter, but the app uses React Navigation in `mobile/App.js`.
-- No application tests, builds, installs, servers, browsers, or network requests were run for this documentation task.
 
 ## Decisions and rules
 

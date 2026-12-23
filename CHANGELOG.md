@@ -13,6 +13,8 @@ Nothing in progress.
 
 ## 2026-12-23
 
+- **Deployed:** `9d32c28` to https://cincailah.suntzutechnologies.com (container `server-restore-cincailah-1` on this Mac), no database or dependency change. Evidence: every app file, picture, sound and font served is byte-identical to the build that passed the checks; 11 public URLs answer as expected; 7 public pages load in Chromium and WebKit; no server errors. Checks on that same Linux build against a throw-away database: 53 unit tests and 20 browser scenarios, among them pull-in from every page, the countdown lock, results after a server restart, sound, invites and account chores (Claude; user-approved).
+- **Fixed:** on the live site all visitors shared one limit of 5 log-ins a minute, because the tunnel and the gateway each add an address. `TRUSTED_PROXY_HOPS=2` is now set there (Claude).
 - **Added:** We Fight is now a live food fight: a stage that follows the time of day (morning, lunch, night market), six food stickers cut out of the brand logo, a 3-2-1 opening, K.O. and podium, music and sound effects, emoji reactions, champion and win badges, and a choice of 3/5/10/15 minutes. English, BM and 中文 (Claude).
 - **Added:** when a fight starts, every signed-in member with the site open is taken to it (`components/FightWatcher.tsx`, `GET /api/vote/active`), and every page of the group leads back to it until it is finished (`lib/group-page.ts`) (Claude).
 - **Changed:** every fight draws from all shops. The no-repeat rule now applies to You Pick only, and a finalised fight clears it. No shop is ever deleted (Claude).
