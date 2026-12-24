@@ -10,7 +10,7 @@ Cincailah (“Makan Mana?”) is a Malaysian food-choice app for deciding where 
 
 - Local checkout: `/Users/123ang/Desktop/Websites/cincailah`; branch `main`.
 - GitHub: [`123ang/cincailah`](https://github.com/123ang/cincailah), public, default branch `main` (facts 2026-10-24).
-- Runtime copy: `~/server-runtime/projects/cincailah`, commit `9d32c28` on `main`, bind-mounted into Docker container `server-restore-cincailah-1`; later commits on 2026-12-23 change documentation only (checked 2026-12-23).
+- Runtime copy: `~/server-runtime/projects/cincailah`, commit `d842fab` on `main`, bind-mounted into Docker container `server-restore-cincailah-1`; later commits on 2026-12-24 change documentation only (checked 2026-12-24).
 - Public URL: [https://cincailah.suntzutechnologies.com](https://cincailah.suntzutechnologies.com) through a Cloudflare tunnel and the nginx container `server-restore-gateway`, hence `TRUSTED_PROXY_HOPS=2` in the live env (checked 2026-12-23).
 
 ## Technology
@@ -65,7 +65,7 @@ Commands below are documented in [package.json](package.json), [README.md](READM
 
 ### Built, not verified live
 
-- The Exit button on the We Fight countdown page and the "Vote in progress" label in History (2026-12-24) are in the source but **not deployed**. Checks on a production build with a throw-away database: typecheck, lint, 57 unit tests and 26 browser scenarios in Chromium and WebKit (leaving, coming back by button, Vote tab and browser Back, the result while away, two groups, logging out, 320 to 390 px phones in three languages), no server errors.
+- `d842fab` went live on 2026-12-24: the Exit button on the We Fight countdown page, the "Vote in progress" label in History, and fight music off by default. Health and public pages answer; a fight was not tried on the live site. Checks on the deployed Linux build with a throw-away database: typecheck, lint, 57 unit tests and 28 browser scenarios in Chromium and WebKit (leaving, coming back by button, Vote tab and browser Back, the result while away, two groups, logging out, 320 to 390 px phones in three languages), no server errors.
 - Web source implements account registration/login, email verification and reset, solo decisions, groups, restaurant management, favorites, history, group voting, activity/comments/ratings, reminders, and account deletion (`app/`, `components/`, `lib/`; [prisma/schema.prisma](prisma/schema.prisma)).
 - Group decision source applies budget, cuisine, vibe, halal/vegetarian and favorites filters, plus an anti-repeat window for You Pick (`lib/decision-service.ts`). Vote resolution and early finalization are server-side (`lib/vote-finalize.ts`, `app/api/vote/[decisionId]/finalize/route.ts`).
 - Source includes web English, Bahasa Malaysia, and Chinese translations (`lib/i18n.ts`, `lib/locales/`).

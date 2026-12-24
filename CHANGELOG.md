@@ -18,6 +18,7 @@ Nothing in progress.
 - **Changed:** the reset after a fight now counts from the moment the fight ended, so a You Pick made while a fight was running is cleared as well (`lib/vote-resolution.ts`) (Claude).
 - **Fixed:** a fight that is still running showed as "No result" in History and "Decision recorded" in Activity; both now say "Vote in progress" (Claude).
 - **Fixed:** on phones, long group names on the countdown page end in "…" instead of being cut at both ends, and the "<30s" card on History no longer runs out of its box (Claude).
+- **Deployed:** `d842fab` to the live site; no database or dependency change (checks: 28 browser scenarios on the deployed build, public pages after the switch) (Claude, approved by user).
 - **Decision:** people may leave the countdown page with an Exit button; "reset the shops" means all shops are back in the draw, none is deleted; the website comes first, the mobile app and push notifications later (user).
 
 ## 2026-12-23
