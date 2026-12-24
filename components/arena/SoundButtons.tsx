@@ -28,7 +28,7 @@ function Icon({ path, off }: { path: string; off: boolean }) {
 /** Music and sound switches, plus a hint while the phone is still waiting for a tap. */
 export default function SoundButtons() {
   const t = useT();
-  const [state, setState] = useState({ muted: false, musicMuted: false, blocked: false });
+  const [state, setState] = useState({ muted: false, musicMuted: true, blocked: false });
 
   useEffect(() => {
     const read = () =>

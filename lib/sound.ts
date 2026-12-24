@@ -27,11 +27,12 @@ export const MUSIC_MUTED_EVENT = 'music-muted-changed';
 /** Fired when sound starts or stops being allowed; see `isSoundBlocked`. */
 export const SOUND_BLOCKED_EVENT = 'sound-blocked-changed';
 
-function readFlag(key: string): boolean {
+function readFlag(key: string, unset = false): boolean {
   try {
-    return window.localStorage.getItem(key) === '1';
+    const value = window.localStorage.getItem(key);
+    return value === null ? unset : value === '1';
   } catch {
-    return false;
+    return unset;
   }
 }
 
@@ -59,8 +60,9 @@ export function setSoundMuted(value: boolean) {
   applyVolume();
 }
 
+/** The fight music is off until someone turns it on. Effects are not affected. */
 export function isMusicMuted(): boolean {
-  return (musicMuted ??= readFlag(MUSIC_MUTED_KEY));
+  return (musicMuted ??= readFlag(MUSIC_MUTED_KEY, true));
 }
 
 export function setMusicMuted(value: boolean) {
@@ -68,6 +70,7 @@ export function setMusicMuted(value: boolean) {
   writeFlag(MUSIC_MUTED_KEY, value);
   window.dispatchEvent(new CustomEvent(MUSIC_MUTED_EVENT, { detail: value }));
   applyVolume();
+  if (!value && wantMusic) void startMusic();
 }
 
 // ---------------------------------------------------------------- engine
@@ -168,7 +171,7 @@ export function enableSound(): () => void {
 export function preloadSounds(names: SoundEffect[], withMusic = false) {
   if (!getContext()) return;
   for (const name of names) void load(EFFECTS[name]).catch(() => undefined);
-  if (withMusic) void load(MUSIC.url).catch(() => undefined);
+  if (withMusic && !isMusicMuted()) void load(MUSIC.url).catch(() => undefined);
 }
 
 export async function playSound(
@@ -207,9 +210,10 @@ export function stopSound(name: SoundEffect) {
   });
 }
 
-/** Starts the fight music, or remembers to start it once sound is allowed. */
+/** Starts the fight music, or remembers to start it once it is turned on and sound is allowed. */
 export async function startMusic() {
   wantMusic = true;
+  if (isMusicMuted()) return;
   const ctx = getContext();
   if (!ctx || !musicGain || music) return;
   try {

@@ -14,6 +14,7 @@ Nothing in progress.
 ## 2026-12-24
 
 - **Added:** an Exit button on the We Fight countdown page. Whoever taps it is left alone for the rest of that fight and keeps a "Back to the fight" button with the same countdown on every page; a vote they already gave still counts. When the result is in, they are told and can open it. Everyone else is still held on the countdown page, and the next fight pulls everybody in again (`components/arena/ExitButton.tsx`, `components/arena/FightPill.tsx`, `lib/fight-exit.ts`, `lib/group-page.ts`) (Claude; checks: typecheck, lint, 57 unit tests, 26 browser scenarios in Chromium and WebKit on a production build with a throw-away database).
+- **Changed:** the fight music is off unless someone turns it on with the ♪ button on the countdown page; sound effects stay on (requested by user) (`lib/sound.ts`) (Claude).
 - **Changed:** the reset after a fight now counts from the moment the fight ended, so a You Pick made while a fight was running is cleared as well (`lib/vote-resolution.ts`) (Claude).
 - **Fixed:** a fight that is still running showed as "No result" in History and "Decision recorded" in Activity; both now say "Vote in progress" (Claude).
 - **Fixed:** on phones, long group names on the countdown page end in "…" instead of being cut at both ends, and the "<30s" card on History no longer runs out of its box (Claude).

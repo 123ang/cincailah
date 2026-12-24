@@ -83,7 +83,7 @@ Nothing in progress. The merged remote branch `codex-redesign-fast-decide-and-fi
 
 ### Known issues and unknowns
 
-- Not confirmed: email delivery from the live site, the mobile distribution status, and how the music sounds to a person (levels and timing were measured, nobody has listened yet).
+- Not confirmed: email delivery from the live site, the mobile distribution status, and how the music sounds to a person (levels and timing were measured; it is off by default since 2026-12-24 at the user's request).
 - Votes from before 2026-12-23 that never got a result stay as they are; new ones are always recorded.
 - Members with the site closed are not pulled into a fight; they get an email. Web push needs VAPID keys, which are not set.
 - The Expo app has none of the new fight screens; its API calls still match (compared in source, 2026-12-23).
