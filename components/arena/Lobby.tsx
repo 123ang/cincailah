@@ -78,6 +78,7 @@ export default function Lobby({
         groupId,
         groupName: '',
         startedBy: { id: userId, displayName: '' },
+        msLeft: 0,
       };
       // FightWatcher takes it from here, the same way it does for everyone else.
       window.dispatchEvent(new CustomEvent(FIGHT_ENTER_EVENT, { detail: fight }));

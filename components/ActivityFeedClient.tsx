@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useT } from '@/components/LocaleProvider';
+import { isVoteOpen } from '@/lib/vote-resolution';
 
 type Translate = ReturnType<typeof useT>;
 
@@ -19,6 +20,7 @@ function buildFeed(
     id: string;
     createdAt: Date;
     modeUsed: string;
+    constraintsUsed: unknown;
     chosenRestaurant: { id: string; name: string } | null;
     creator: { id: string; displayName: string };
   }[],
@@ -40,7 +42,11 @@ function buildFeed(
       id: `d-${d.id}`,
       type: 'decision' as const,
       emoji: d.modeUsed === 'we_fight' ? '⚔️' : '🎲',
-      title: d.chosenRestaurant ? t('Picked: {name}', { name: d.chosenRestaurant.name }) : t('Decision recorded'),
+      title: d.chosenRestaurant
+        ? t('Picked: {name}', { name: d.chosenRestaurant.name })
+        : isVoteOpen(d)
+          ? t('Vote in progress')
+          : t('Decision recorded'),
       subtitle: `${t('by {name}', { name: d.creator.displayName })} · ${d.modeUsed === 'we_fight' ? t('We Fight') : t('You Pick')}`,
       timestamp: d.createdAt,
     })),

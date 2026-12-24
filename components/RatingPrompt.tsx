@@ -92,7 +92,10 @@ export default function RatingPrompt() {
   if (!pending) return null;
 
   return (
-    <div className="fixed bottom-20 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div
+      className="fixed left-0 right-0 z-50 flex justify-center px-4 pointer-events-none"
+      style={{ bottom: 'calc(5rem + var(--fight-pill, 0px))' }}
+    >
       <div
         className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-5 w-full max-w-sm pointer-events-auto animate-slide-up"
         role="dialog"

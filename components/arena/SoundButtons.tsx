@@ -46,8 +46,9 @@ export default function SoundButtons() {
 
   if (state.blocked && !state.muted) {
     return (
-      <button type="button" className="fx-chip fx-tap-sound">
-        🔊 {t('Tap for sound')}
+      <button type="button" className="fx-chip fx-tap-sound" aria-label={t('Tap for sound')}>
+        <Icon path={SPEAKER} off />
+        <span>{t('Tap for sound')}</span>
       </button>
     );
   }

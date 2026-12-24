@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useT } from '@/components/LocaleProvider';
 import { ToastContainer, useToast } from '@/components/Toast';
 import { EmojiBar, EmojiSky, type FlyingEmoji } from '@/components/arena/Emoji';
+import ExitButton from '@/components/arena/ExitButton';
 import Lobby from '@/components/arena/Lobby';
 import Podium from '@/components/arena/Podium';
 import Scoreboard, { type Person } from '@/components/arena/Scoreboard';
@@ -15,6 +16,7 @@ import Stall, { type Shop } from '@/components/arena/Stall';
 import { STALL_COLOURS, castFighters, timeOfDay, type TimeOfDay } from '@/components/arena/cast';
 import { fireConfetti } from '@/lib/confetti';
 import type { FightEmoji } from '@/lib/fight-emoji';
+import { rejoinFight } from '@/lib/fight-exit';
 import type { FightRecord } from '@/lib/fight-record';
 import { tagsFromJson } from '@/lib/restaurant-meta';
 import { playSound, preloadSounds, setMusicSpeed, startMusic, stopMusic, stopSound } from '@/lib/sound';
@@ -93,6 +95,9 @@ function Fight({
   useEffect(() => {
     setVoteUrl(`${window.location.origin}/group/${groupId}/vote/${decisionId}`);
   }, [decisionId, groupId]);
+
+  // However they came, someone who opens the fight again is back in it.
+  useEffect(() => rejoinFight(decisionId), [decisionId]);
 
   // ---------------------------------------------------------------- live data
 
@@ -453,6 +458,9 @@ function Fight({
     return (
       <main className="fx-arena">
         <Stage time="night" />
+        <header className="fx-top">
+          <ExitButton groupId={groupId} decisionId={decisionId} />
+        </header>
         <div className="fx-wait" role="status">
           <p>{problem === 'offline' ? t('No connection. Trying again...') : t('Entering the arena...')}</p>
         </div>
@@ -481,9 +489,10 @@ function Fight({
       </h1>
 
       <header className="fx-top">
+        {finale !== 'podium' && <ExitButton groupId={groupId} decisionId={decisionId} />}
         <span className="fx-chip fx-group">
           {!finished && <i className="fx-live-dot" />}
-          {data.decision.group?.name}
+          <span>{data.decision.group?.name}</span>
         </span>
         <SoundButtons />
       </header>

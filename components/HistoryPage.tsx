@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils';
+import { isVoteOpen } from '@/lib/vote-resolution';
 import { useT } from '@/components/LocaleProvider';
 
 interface Restaurant {
@@ -15,6 +16,7 @@ interface Decision {
   decisionDate: Date;
   modeUsed: string;
   createdAt: Date;
+  constraintsUsed: unknown;
   chosenRestaurant: Restaurant | null;
   creator: {
     displayName: string;
@@ -226,20 +228,20 @@ export default function HistoryPage({
 
       {/* Stats Cards */}
       <div className="mt-4 grid grid-cols-4 gap-2">
-        <div className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+        <div className="bg-white rounded-xl px-1 py-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <p className="text-2xl font-black text-sambal">{totalDecisions}</p>
           <p className="text-xs text-gray-400 mt-1">{t('Total')}</p>
         </div>
-        <div className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+        <div className="bg-white rounded-xl px-1 py-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <p className="text-2xl font-black text-mamak-dark">{restaurantsCount}</p>
           <p className="text-xs text-gray-400 mt-1">{t('Spots')}</p>
         </div>
-        <div className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+        <div className="bg-white rounded-xl px-1 py-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <p className="text-2xl font-black text-pandan">{streak}</p>
           <p className="text-xs text-gray-400 mt-1">🔥 {t('Streak')}</p>
         </div>
-        <div className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-          <p className="text-2xl font-black text-blue-500">&lt;30s</p>
+        <div className="bg-white rounded-xl px-1 py-3 text-center border border-gray-100 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+          <p className="text-2xl font-black tracking-tighter text-blue-500">&lt;30s</p>
           <p className="text-xs text-gray-400 mt-1">{t('Speed')}</p>
         </div>
       </div>
@@ -321,7 +323,8 @@ export default function HistoryPage({
                     </div>
                     <div>
                       <p className="font-semibold text-sm dark:text-white">
-                        {decision.chosenRestaurant?.name || t('No result')}
+                        {decision.chosenRestaurant?.name ||
+                          (isVoteOpen(decision) ? t('Vote in progress') : t('No result'))}
                       </p>
                       <p className="text-xs text-gray-400">
                         {decision.modeUsed === 'you_pick' ? t('You Pick') : t('We Fight')} ·{' '}

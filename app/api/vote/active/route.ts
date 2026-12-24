@@ -48,13 +48,14 @@ export async function GET(request: NextRequest) {
     });
 
     const fights = open
-      .filter((vote) => (getVoteExpiry(vote.constraintsUsed) ?? now) > now)
       .map((vote) => ({
         decisionId: vote.id,
         groupId: vote.groupId,
         groupName: vote.group?.name ?? '',
         startedBy: { id: vote.creator.id, displayName: vote.creator.displayName },
-      }));
+        msLeft: (getVoteExpiry(vote.constraintsUsed) ?? now).getTime() - now.getTime(),
+      }))
+      .filter((fight) => fight.msLeft > 0);
 
     return NextResponse.json({ signedIn: true, fights, online });
   } catch (error) {

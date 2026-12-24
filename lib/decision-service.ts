@@ -102,8 +102,7 @@ export async function getEligibleRestaurants({
 
     const recentDecisions = await prisma.lunchDecision.findMany({
       where: { groupId, decisionDate: { gte: cutoffDate } },
-      orderBy: { createdAt: 'desc' },
-      select: { modeUsed: true, chosenRestaurantId: true },
+      select: { modeUsed: true, chosenRestaurantId: true, constraintsUsed: true, createdAt: true },
     });
     const recentRestaurantIds = new Set(picksSinceLastFight(recentDecisions));
     candidates = candidates.filter((r) => !recentRestaurantIds.has(r.id));

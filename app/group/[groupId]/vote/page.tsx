@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import VotePageClient from '@/components/VotePageClient';
 import { timeOfDay } from '@/components/arena/cast';
 import { getEligibleRestaurants } from '@/lib/decision-service';
+import { fightPath } from '@/lib/fight-events';
 import { openGroupPage } from '@/lib/group-page';
 import { prisma } from '@/lib/prisma';
 import { memberUserSelect } from '@/lib/response-shapes';
@@ -17,7 +19,9 @@ export default async function VotePage({
   searchParams: Promise<{ filters?: string }>;
 }) {
   const { groupId } = await params;
-  const { userId } = await openGroupPage(groupId);
+  const { userId, liveFightId } = await openGroupPage(groupId);
+  // One fight at a time, so Vote is also the way back in after Exit.
+  if (liveFightId) redirect(fightPath({ groupId, decisionId: liveFightId }));
   const filters = parseFiltersParam((await searchParams).filters);
 
   const [{ candidates }, members] = await Promise.all([

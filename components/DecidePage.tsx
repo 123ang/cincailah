@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { formatDate } from '@/lib/utils';
 import { CUISINE_TAGS, PRICE_LEVEL_LABEL, VIBE_TAGS, priceLevelFromRange } from '@/lib/restaurant-meta';
-import { getVoteExpiry } from '@/lib/vote-resolution';
+import { isVoteOpen } from '@/lib/vote-resolution';
 import { useT } from '@/components/LocaleProvider';
 import { Duel } from '@/components/arena/Poster';
 import Stage from '@/components/arena/Stage';
@@ -517,8 +517,7 @@ function RecentDecision({
 }) {
   const restaurant = decision.chosenRestaurant;
   const isVote = decision.modeUsed === 'we_fight';
-  const expiry = isVote ? getVoteExpiry(decision.constraintsUsed) : null;
-  const voteOpen = isVote && !restaurant && expiry !== null && expiry.getTime() > Date.now();
+  const voteOpen = isVoteOpen(decision);
   const title = restaurant?.name ?? (voteOpen ? t('Vote in progress') : t('No result'));
 
   const body = (

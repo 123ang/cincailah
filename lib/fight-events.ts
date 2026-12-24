@@ -9,6 +9,8 @@ export type LiveFight = {
   groupId: string;
   groupName: string;
   startedBy: { id: string; displayName: string };
+  /** Voting time left when the server answered; phones' clocks disagree. */
+  msLeft: number;
 };
 
 export function fightPath(fight: Pick<LiveFight, 'groupId' | 'decisionId'>) {

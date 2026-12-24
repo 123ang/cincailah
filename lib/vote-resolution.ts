@@ -26,6 +26,15 @@ export function getVoteExpiry(constraints: unknown): Date | null {
   return Number.isNaN(expiry.getTime()) ? null : expiry;
 }
 
+/** A fight that can still be voted in. */
+export function isVoteOpen(
+  decision: { modeUsed: string; chosenRestaurant: unknown; constraintsUsed?: unknown },
+  now = Date.now(),
+): boolean {
+  if (decision.modeUsed !== 'we_fight' || decision.chosenRestaurant) return false;
+  return (getVoteExpiry(decision.constraintsUsed)?.getTime() ?? 0) > now;
+}
+
 export function selectWinningOption(
   voteCounts: VoteCount[],
   random: () => number = Math.random,
@@ -57,19 +66,27 @@ export function getTieBreak(constraints: unknown): string[] {
 }
 
 /**
- * A finalised fight puts every shop back in play, so only picks made after it
- * still count as "eaten recently". Expects the newest decision first.
+ * A finalised fight puts every shop back in play, so only picks made after it ended
+ * still count as "eaten recently".
  */
 export function picksSinceLastFight(
-  decisions: { modeUsed: string; chosenRestaurantId: string | null }[],
+  decisions: {
+    modeUsed: string;
+    chosenRestaurantId: string | null;
+    constraintsUsed: unknown;
+    createdAt: Date;
+  }[],
 ): string[] {
-  const picks: string[] = [];
-  for (const decision of decisions) {
-    if (!decision.chosenRestaurantId) continue;
-    if (decision.modeUsed === 'we_fight') break;
-    picks.push(decision.chosenRestaurantId);
+  let lastFightEnded = 0;
+  for (const { modeUsed, chosenRestaurantId, constraintsUsed, createdAt } of decisions) {
+    if (modeUsed !== 'we_fight' || !chosenRestaurantId) continue;
+    lastFightEnded = Math.max(lastFightEnded, (getVoteExpiry(constraintsUsed) ?? createdAt).getTime());
   }
-  return picks;
+  return decisions.flatMap(({ modeUsed, chosenRestaurantId, createdAt }) =>
+    modeUsed !== 'we_fight' && chosenRestaurantId && createdAt.getTime() > lastFightEnded
+      ? [chosenRestaurantId]
+      : [],
+  );
 }
 
 /** Fair shuffle (sorting by a random number favours some positions). */

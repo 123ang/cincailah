@@ -104,7 +104,7 @@ After filtering, there are two decision modes:
 
 - The group will vote together.
 - When a fight starts, every member with the app open is taken to it, with sound effects and music.
-- While voting is running, members stay on the countdown page until the result is finalized.
+- While voting is running, members stay on the countdown page until the result is finalized, unless they tap Exit. They can go back in at any time while it runs.
 - Each person can vote only once.
 - The result is decided based on the group vote.
 - Every finalized result is recorded in History, and all shops are available again for the next fight.

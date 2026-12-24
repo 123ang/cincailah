@@ -5,7 +5,8 @@ const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const test = require('node:test');
 
-const { picksSinceLastFight, shuffle } = require('../lib/vote-resolution.ts');
+const { isVoteOpen, picksSinceLastFight, shuffle } = require('../lib/vote-resolution.ts');
+const { hasLeftFight, leaveFight, leftFightCookie, rejoinFight } = require('../lib/fight-exit.ts');
 const { STALL_COLOURS, SPRITES, castFighters, timeOfDay } = require('../components/arena/cast.ts');
 const live = require('../lib/fight-live.ts');
 const { sameSitePath } = require('../lib/security.ts');
@@ -13,17 +14,74 @@ const { sameSitePath } = require('../lib/security.ts');
 const root = join(__dirname, '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 
-const pick = (chosenRestaurantId) => ({ modeUsed: 'you_pick', chosenRestaurantId });
-const fight = (chosenRestaurantId) => ({ modeUsed: 'we_fight', chosenRestaurantId });
+const at = (minute) => new Date(Date.UTC(2026, 11, 24, 4, minute));
+const pick = (chosenRestaurantId, minute) => ({
+  modeUsed: 'you_pick',
+  chosenRestaurantId,
+  constraintsUsed: {},
+  createdAt: at(minute),
+});
+const fight = (chosenRestaurantId, minute, endMinute) => ({
+  modeUsed: 'we_fight',
+  chosenRestaurantId,
+  constraintsUsed: { expiresAt: at(endMinute).toISOString() },
+  createdAt: at(minute),
+});
 
 test('a finalised fight puts every shop back, including its own winner', () => {
-  // newest first
-  assert.deepEqual(picksSinceLastFight([fight('A'), pick('B'), pick('C')]), []);
-  assert.deepEqual(picksSinceLastFight([pick('D'), fight('A'), pick('B')]), ['D']);
+  assert.deepEqual(picksSinceLastFight([fight('A', 10, 25), pick('B', 5), pick('C', 1)]), []);
+  assert.deepEqual(picksSinceLastFight([pick('D', 30), fight('A', 10, 25), pick('B', 5)]), ['D']);
+});
+
+test('it also puts back what the owner picked while the fight was on', () => {
+  assert.deepEqual(picksSinceLastFight([pick('B', 15), fight('A', 10, 25)]), []);
 });
 
 test('a fight without a result does not reset the shops', () => {
-  assert.deepEqual(picksSinceLastFight([fight(null), pick('B'), pick('C')]), ['B', 'C']);
+  assert.deepEqual(picksSinceLastFight([fight(null, 10, 25), pick('B', 5), pick('C', 1)]), ['B', 'C']);
+});
+
+test('a running fight is not shown as one without a result', () => {
+  const running = { ...fight(null, 10, 25), chosenRestaurant: null };
+  assert.equal(isVoteOpen(running, at(20).getTime()), true);
+  assert.equal(isVoteOpen(running, at(26).getTime()), false);
+  assert.equal(isVoteOpen({ ...running, chosenRestaurant: { id: 'A' } }, at(20).getTime()), false);
+  assert.equal(isVoteOpen({ ...pick('A', 10), chosenRestaurant: null }, at(20).getTime()), false);
+});
+
+test('Exit lets one person out of one fight until they go back in', () => {
+  const jar = new Map();
+  globalThis.document = {
+    get cookie() {
+      return [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
+    },
+    set cookie(text) {
+      const [pair, ...rest] = text.split('; ');
+      const [name, value] = pair.split('=');
+      assert.ok(rest.includes('path=/'), 'every page has to see it');
+      if (rest.includes('max-age=0')) jar.delete(name);
+      else jar.set(name, value);
+    },
+  };
+  try {
+    leaveFight('fight-1');
+    assert.equal(hasLeftFight('fight-1'), true);
+    assert.equal(hasLeftFight('fight-2'), false, 'the next fight pulls them in again');
+    assert.ok(jar.has(leftFightCookie('fight-1')), 'the server looks for the same name');
+    rejoinFight('fight-1');
+    assert.equal(hasLeftFight('fight-1'), false);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('the server only lets people wander during a fight if they tapped Exit', () => {
+  assert.match(
+    read('lib/group-page.ts'),
+    /if \(live && live\.id !== fightId && !\(await cookies\(\)\)\.has\(leftFightCookie\(live\.id\)\)\)/,
+  );
+  // Vote is the way back in, never the start of a second fight.
+  assert.match(read('app/group/[groupId]/vote/page.tsx'), /if \(liveFightId\) redirect\(/);
 });
 
 test('fights draw from all shops; only You Pick applies the no-repeat rule', () => {

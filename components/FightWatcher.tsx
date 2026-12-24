@@ -3,9 +3,11 @@
 import '@/components/arena/arena.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import FightPill, { type FightOffer } from '@/components/arena/FightPill';
 import Shutter from '@/components/arena/Shutter';
 import { useT } from '@/components/LocaleProvider';
 import { FIGHT_ENTER_EVENT, FIGHT_PULL_EVENT, type LiveFight, fightPath } from '@/lib/fight-events';
+import { hasLeftFight } from '@/lib/fight-exit';
 import { enableSound, playSound, preloadSounds } from '@/lib/sound';
 
 /** Pages where a signed-in member can be pulled into a fight. */
@@ -17,10 +19,12 @@ const SHUTTER_MS = 520;
 const GIVE_UP_MS = 8_000;
 /** How long a result stays on screen before another group's fight may take over. */
 const RESULT_MS = 20_000;
+/** How long someone who left is told that the result is in. */
+const OVER_MS = 60_000;
 
 /**
  * Runs on every page: when a fight starts in one of my groups, brings me to it, and
- * brings me back if I wander off while it is live.
+ * brings me back if I wander off while it is live. After Exit it only offers the way back.
  */
 export default function FightWatcher() {
   const pathname = usePathname();
@@ -28,7 +32,7 @@ export default function FightWatcher() {
   const t = useT();
   const watching = WATCHED.test(pathname);
   const [pull, setPull] = useState<{ fight: LiveFight; opening: boolean } | null>(null);
-  const [others, setOthers] = useState<LiveFight[]>([]);
+  const [offer, setOffer] = useState<FightOffer | null>(null);
   const path = useRef(pathname);
   path.current = pathname;
   const pulling = useRef(false);
@@ -58,7 +62,10 @@ export default function FightWatcher() {
 
   // Someone else started one.
   useEffect(() => {
-    if (!watching) return;
+    if (!watching) {
+      setOffer(null); // logged out, or on a page outside the app
+      return;
+    }
     let stopped = false;
     let timer = 0;
     let asking = false;
@@ -78,11 +85,22 @@ export default function FightWatcher() {
           if (atFight) lastFight.current = { path: path.current, at: Date.now() };
           const seeingResult =
             lastFight.current.path === path.current && Date.now() - lastFight.current.at < RESULT_MS;
-          setOthers(seeingResult ? fights.filter((fight) => fight !== atFight) : []);
+          const left = fights.find((fight) => hasLeftFight(fight.decisionId));
+          const other = seeingResult && fights.find((fight) => fight !== atFight);
+          setOffer((current) => {
+            const now = Date.now();
+            if (!data.signedIn) return null;
+            if (other) return { kind: 'other', fight: other, until: 0 };
+            if (seeingResult) return null;
+            if (left) return { kind: 'left', fight: left, until: now + left.msLeft };
+            if (current?.kind === 'left') return { ...current, kind: 'over', until: now + OVER_MS };
+            return current?.kind === 'over' && current.until > now ? current : null;
+          });
 
           if (fights.length > 0) preloadSounds(['shutter', 'drop', 'beep', 'fight'], true);
-          const inThisGroup = fights.find((fight) => path.current.startsWith(`/group/${fight.groupId}`));
-          const next = inThisGroup ?? (seeingResult ? undefined : fights[0]);
+          const calling = fights.filter((fight) => !hasLeftFight(fight.decisionId));
+          const inThisGroup = calling.find((fight) => path.current.startsWith(`/group/${fight.groupId}`));
+          const next = inThisGroup ?? (seeingResult ? undefined : calling[0]);
           if (!atFight && next) enter(next);
           if (atFight || document.hidden) wait = RELAXED_CHECK_MS;
           if (!data.signedIn) wait = 0; // nobody to pull in; look again on the next page
@@ -135,10 +153,15 @@ export default function FightWatcher() {
 
   return (
     <>
-      {others.length > 0 && !pull && (
-        <button type="button" className="fx-other-fight" onClick={() => enter(others[0])}>
-          ⚔️ {t('{group} is fighting too', { group: others[0].groupName })} →
-        </button>
+      {offer && !pull && pathname !== fightPath(offer.fight) && (
+        <FightPill
+          offer={offer}
+          onTap={() => {
+            if (offer.kind !== 'over') return enter(offer.fight);
+            setOffer(null);
+            router.push(fightPath(offer.fight));
+          }}
+        />
       )}
       {pull && (
         <Shutter

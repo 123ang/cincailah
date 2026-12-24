@@ -17,7 +17,7 @@ The "I don't know, you choose" killer. Decide lunch in under 30 seconds, with so
 ✅ **Restaurant Management** — Add, view, search restaurants with tags & filters
 ✅ **"You Pick" Decision Engine** — Smart random with anti-repeat protection
 ✅ **Roulette Wheel Spinner** — Interactive 3-second animation with restaurant names
-✅ **"We Fight" Vote Mode** — A live food fight: everyone with the app open is pulled in, votes against a shared countdown (3–15 minutes) and stays until there is a winner
+✅ **"We Fight" Vote Mode** — A live food fight: everyone with the app open is pulled in, votes against a shared countdown (3–15 minutes) and stays until there is a winner, or taps Exit to sit this one out
 ✅ **History & Analytics** — View past decisions, most-picked restaurants
 ✅ **Group Settings** — Manage members, rules, Makan Code
 
